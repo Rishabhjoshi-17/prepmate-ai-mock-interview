@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% block title %}Mock Interview – PrepMate{% endblock %}
+
+{% block content %}
+<div id="interview-app" data-session-id="{{ interview_session.id }}">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">{{ interview_session.job_role }} Mock Interview</h1>
+      <p class="page-subtitle">{{ interview_session.interview_type }} Interview • {{ interview_session.difficulty }} Difficulty</p>
+    </div>
+    <div style="display:flex;gap:0.65rem;">
+      <button type="button" id="finish-interview-btn" class="btn btn-primary" style="display:none;">
+        <i data-lucide="check-check" style="width:17px;height:17px;"></i> Complete &amp; View Report
+      </button>
+      <button type="button" id="end-interview-btn" class="btn btn-danger">
+        <i data-lucide="square" style="width:15px;height:15px;"></i> End Interview
+      </button>
+    </div>
+  </div>
+
+  <!-- Progress Card -->
+  <div class="card" style="margin-bottom:1.25rem;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.55rem;flex-wrap:wrap;gap:0.5rem;">
+      <strong id="question-index-label">Loading Question...</strong>
+      <span id="interview-progress-text" class="badge badge-accent">0/0 Answered</span>
+    </div>
+    <div class="progress-track" style="margin-bottom:0.85rem;">
+      <div id="interview-progress-bar" class="progress-fill" style="width:0%;"></div>
+    </div>
+    <div id="question-nav-dots" style="display:flex;flex-wrap:wrap;gap:0.45rem;"></div>
+  </div>
+
+  <!-- Question & Answer Workspace -->
+  <div class="card">
+    <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.85rem;">
+      <span class="badge badge-accent" id="question-topic-badge">Topic</span>
+      <span class="badge badge-neutral" id="question-difficulty-badge">Difficulty</span>
+      <span class="badge badge-neutral" id="question-source-badge">Source</span>
+    </div>
+
+    <h2 id="question-text" style="margin:0 0 1.25rem;font-size:1.22rem;line-height:1.5;">Loading interview question...</h2>
+
+    <div class="form-group">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.65rem;margin-bottom:0.55rem;">
+        <label class="form-label" for="candidate-answer-input" style="margin:0;">Your Natural-Language Answer</label>
+
+        <div style="display:flex;align-items:center;gap:0.45rem;flex-wrap:wrap;">
+          <div class="option-group" style="gap:0.35rem;" role="group" aria-label="Answer input mode">
+            <button type="button" id="mode-write-btn" class="btn btn-sm btn-secondary active-mode" title="Type your answer">
+              <i data-lucide="keyboard" style="width:14px;height:14px;"></i> Write
+            </button>
+            <button type="button" id="mode-speak-btn" class="btn btn-sm btn-secondary" title="Speak your answer using microphone">
+              <i data-lucide="mic" style="width:14px;height:14px;"></i> <span id="speak-btn-label">Speak</span>
+            </button>
+          </div>
+
+          <select id="speech-lang-select" class="form-control" style="width:auto;padding:0.35rem 0.6rem;font-size:0.8rem;" title="Speech recognition language">
+            <option value="en-IN">English (IN)</option>
+            <option value="en-US">English (US)</option>
+            <option value="en-GB">English (UK)</option>
+          </select>
+
+          <button type="button" id="clear-answer-btn" class="btn btn-sm btn-secondary" title="Clear answer">
+            <i data-lucide="eraser" style="width:14px;height:14px;"></i> Clear
+          </button>
+
+          <span id="answer-char-counter" class="form-hint" style="margin:0 0 0 0.25rem;">0 characters</span>
+        </div>
+      </div>
+
+      <div id="voice-status-bar" class="voice-status-bar" style="display:none;">
+        <div style="display:flex;align-items:center;gap:0.55rem;flex:1;min-width:200px;">
+          <span class="voice-pulse-dot" id="voice-pulse-dot"></span>
+          <span id="voice-status-text" style="font-size:0.84rem;font-weight:600;">Listening... speak your answer clearly</span>
+          <span id="voice-interim-text" style="font-size:0.84rem;color:var(--text-secondary);font-style:italic;"></span>
+        </div>
+        <button type="button" id="stop-speak-btn" class="btn btn-sm btn-danger">
+          <i data-lucide="mic-off" style="width:14px;height:14px;"></i> Stop Mic
+        </button>
+      </div>
+
+      <textarea
+        id="candidate-answer-input"
+        class="form-control"
+        placeholder="Write your answer here or click 'Speak' above to dictate using your microphone. You can edit spoken text anytime before submitting..."
+      ></textarea>
+    </div>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;">
+      <div style="display:flex;gap:0.5rem;">
+        <button type="button" id="prev-question-btn" class="btn btn-secondary" disabled>
+          <i data-lucide="arrow-left" style="width:16px;height:16px;"></i> Previous
+        </button>
+        <button type="button" id="next-question-btn" class="btn btn-secondary" disabled>
+          Next <i data-lucide="arrow-right" style="width:16px;height:16px;"></i>
+        </button>
+      </div>
+
+      <button type="button" id="submit-answer-btn" class="btn btn-primary">
+        <i data-lucide="send" style="width:16px;height:16px;"></i> Submit Answer
+      </button>
+    </div>
+  </div>
+
+  <!-- Evaluation Result Reveal -->
+  <div id="evaluation-result-panel" style="display:none;"></div>
+</div>
+
+<!-- End Confirmation Modal -->
+<div id="end-confirm-modal" class="modal-backdrop">
+  <div class="modal-box">
+    <h3 style="margin:0 0 0.5rem;">End Mock Interview?</h3>
+    <p style="margin:0 0 1.25rem;color:var(--text-secondary);font-size:0.92rem;">
+      If you have answered at least one question, your scores and performance report will be finalized from your submitted responses.
+    </p>
+    <div style="display:flex;justify-content:flex-end;gap:0.6rem;">
+      <button type="button" id="cancel-end-btn" class="btn btn-secondary">Continue Interview</button>
+      <button type="button" id="confirm-end-btn" class="btn btn-danger">Yes, End Interview</button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/interview.js') }}"></script>
+{% endblock %}

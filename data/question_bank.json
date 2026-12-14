@@ -1,0 +1,326 @@
+[
+  {
+    "topic": "SQL",
+    "roles": ["Data Analyst", "SQL Developer", "Software Developer", "Business Analyst", "Data Scientist"],
+    "difficulty": "Beginner",
+    "interview_type": "Conceptual",
+    "question_text": "What is the difference between the WHERE clause and the HAVING clause in SQL?",
+    "expected_answer": "WHERE filters individual rows before any grouping or aggregation occurs, whereas HAVING filters grouped records after GROUP BY and aggregate functions such as COUNT, SUM, or AVG are applied.",
+    "key_concepts": ["filter rows", "before grouping", "after GROUP BY", "aggregate functions", "WHERE vs HAVING"]
+  },
+  {
+    "topic": "SQL",
+    "roles": ["Data Analyst", "SQL Developer", "Software Developer", "Business Analyst"],
+    "difficulty": "Easy",
+    "interview_type": "Technical",
+    "question_text": "Explain the difference between INNER JOIN, LEFT JOIN, and FULL OUTER JOIN with a brief example.",
+    "expected_answer": "INNER JOIN returns only rows with matching keys in both tables. LEFT JOIN returns all rows from the left table and matched rows from the right table, filling unmatched right columns with NULL. FULL OUTER JOIN returns all rows when there is a match in either table, with NULLs where no match exists.",
+    "key_concepts": ["INNER JOIN matching rows", "LEFT JOIN all left rows", "NULL for unmatched", "FULL OUTER JOIN", "join key"]
+  },
+  {
+    "topic": "SQL",
+    "roles": ["Data Analyst", "SQL Developer", "Backend Developer"],
+    "difficulty": "Medium",
+    "interview_type": "Technical",
+    "question_text": "What are SQL subqueries, and how does a correlated subquery differ from a standard nested subquery?",
+    "expected_answer": "A subquery is a nested SELECT query embedded inside an outer SQL query such as SELECT, FROM, or WHERE to provide intermediate results. A standard nested subquery executes once independently of the outer query, whereas a correlated subquery references columns from the outer query and re-executes once for every candidate row evaluated by the outer query.",
+    "key_concepts": ["nested query", "inner and outer query", "correlated subquery", "references outer column", "row by row execution"]
+  },
+  {
+    "topic": "SQL",
+    "roles": ["Data Analyst", "SQL Developer", "Data Scientist"],
+    "difficulty": "Medium",
+    "interview_type": "Technical",
+    "question_text": "How do window functions like ROW_NUMBER(), RANK(), and DENSE_RANK() work, and how do they differ?",
+    "expected_answer": "Window functions perform calculations across a set of rows defined by an OVER() clause with PARTITION BY and ORDER BY without collapsing rows like GROUP BY. ROW_NUMBER assigns unique sequential integers even on ties. RANK assigns the same rank to ties and leaves gaps in subsequent ranks. DENSE_RANK assigns the same rank to ties without leaving gaps.",
+    "key_concepts": ["OVER clause", "PARTITION BY", "without collapsing rows", "ties handling", "gaps in rank"]
+  },
+  {
+    "topic": "SQL",
+    "roles": ["Data Analyst", "SQL Developer", "Software Developer"],
+    "difficulty": "Hard",
+    "interview_type": "Technical",
+    "question_text": "Explain how database indexes improve query performance and what trade-offs or downsides they introduce.",
+    "expected_answer": "An index is typically a B-Tree or hash data structure that allows the database engine to locate rows quickly without scanning the entire table (full table scan). While indexes dramatically speed up SELECT, WHERE, and JOIN lookups, they consume additional disk storage and slow down INSERT, UPDATE, and DELETE operations because the index structure must also be maintained.",
+    "key_concepts": ["B-Tree structure", "avoid full table scan", "faster SELECT lookups", "extra storage", "slower writes INSERT UPDATE DELETE"]
+  },
+  {
+    "topic": "SQL",
+    "roles": ["SQL Developer", "Data Analyst", "Software Developer"],
+    "difficulty": "Advanced",
+    "interview_type": "Mixed",
+    "question_text": "Compare Common Table Expressions (CTEs) with temporary tables and derived subqueries in terms of readability, optimization, and recursion.",
+    "expected_answer": "A CTE defined with WITH creates a temporary named result set scoped to a single statement, greatly improving readability and supporting recursive hierarchical queries. Derived subqueries are inline and harder to maintain for multi-step logic. Temporary tables persist across multiple statements in a session, can be indexed independently, and are better suited for large intermediate datasets reused repeatedly.",
+    "key_concepts": ["WITH clause", "readability", "recursive queries", "temporary tables session scope", "indexing intermediate data"]
+  },
+  {
+    "topic": "SQL Subqueries",
+    "roles": ["Data Analyst", "SQL Developer"],
+    "difficulty": "Medium",
+    "interview_type": "Technical",
+    "question_text": "When would you choose EXISTS over IN in a SQL subquery, and how does NULL handling affect IN vs NOT IN?",
+    "expected_answer": "EXISTS returns true as soon as the subquery finds at least one matching row and short-circuits, making it efficient when the subquery returns many rows. IN compares a value against a list of returned values. Critically, NOT IN evaluates to UNKNOWN (returning zero rows) if the subquery result set contains any NULL value, whereas NOT EXISTS handles NULLs safely.",
+    "key_concepts": ["short-circuit evaluation", "boolean existence check", "NULL in NOT IN", "UNKNOWN result", "performance on large subqueries"]
+  },
+  {
+    "topic": "Python",
+    "roles": ["Data Analyst", "Python Developer", "Data Scientist", "Machine Learning Engineer"],
+    "difficulty": "Beginner",
+    "interview_type": "Conceptual",
+    "question_text": "What is the difference between a list and a tuple in Python, and when would you use each?",
+    "expected_answer": "Lists are mutable ordered sequences defined with square brackets that allow adding, removing, or modifying elements. Tuples are immutable ordered sequences defined with parentheses that cannot be modified after creation, use slightly less memory, and can serve as dictionary keys or represent fixed records.",
+    "key_concepts": ["mutable vs immutable", "square brackets vs parentheses", "dictionary key hashable", "memory efficiency", "fixed data"]
+  },
+  {
+    "topic": "Python",
+    "roles": ["Data Analyst", "Python Developer", "Data Scientist"],
+    "difficulty": "Medium",
+    "interview_type": "Technical",
+    "question_text": "How do list comprehensions and generator expressions differ in Python, particularly regarding memory usage?",
+    "expected_answer": "A list comprehension evaluates immediately and allocates all resulting items in memory as a list. A generator expression produces items lazily one at a time using iteration via yield-like evaluation, consuming constant O(1) memory and making it ideal for streaming large datasets.",
+    "key_concepts": ["eager evaluation", "lazy evaluation", "memory efficiency", "iterator protocol", "large datasets"]
+  },
+  {
+    "topic": "Python Fundamentals",
+    "roles": ["Python Developer", "Software Developer"],
+    "difficulty": "Medium",
+    "interview_type": "Conceptual",
+    "question_text": "Explain Python's Global Interpreter Lock (GIL) and how it impacts multithreading vs multiprocessing.",
+    "expected_answer": "The GIL is a mutex in CPython that allows only one thread to execute Python bytecode at a time per process. Because of this, CPU-bound Python tasks do not achieve true parallel speedups with multithreading and should use multiprocessing instead, while I/O-bound tasks still benefit from multithreading or asyncio since threads release the GIL while waiting on I/O.",
+    "key_concepts": ["CPython mutex", "one thread bytecode", "CPU-bound multiprocessing", "IO-bound multithreading", "concurrency vs parallelism"]
+  },
+  {
+    "topic": "OOPs",
+    "roles": ["Python Developer", "Java Developer", "Software Developer"],
+    "difficulty": "Easy",
+    "interview_type": "Conceptual",
+    "question_text": "Explain the four pillars of Object-Oriented Programming (Encapsulation, Abstraction, Inheritance, Polymorphism).",
+    "expected_answer": "Encapsulation bundles data and methods together while restricting direct access to internal state. Abstraction exposes only essential interfaces and hides implementation complexity. Inheritance allows a child class to reuse and extend properties of a parent class. Polymorphism lets different classes respond to the same interface or method name in specialized ways.",
+    "key_concepts": ["encapsulation data hiding", "abstraction interface", "inheritance code reuse", "polymorphism method overriding", "classes and objects"]
+  },
+  {
+    "topic": "Data Structures",
+    "roles": ["Python Developer", "Software Developer", "Java Developer"],
+    "difficulty": "Medium",
+    "interview_type": "Technical",
+    "question_text": "How does a hash table (dictionary) achieve O(1) average lookup time, and how are hash collisions handled?",
+    "expected_answer": "A hash table uses a hash function to map keys directly to array bucket indices, enabling O(1) average lookup, insertion, and deletion. Collisions occur when two distinct keys hash to the same index and are commonly resolved via separate chaining (linked lists or buckets) or open addressing (linear/quadratic probing).",
+    "key_concepts": ["hash function", "bucket index", "O(1) average time", "collisions", "separate chaining or open addressing"]
+  },
+  {
+    "topic": "Algorithms",
+    "roles": ["Python Developer", "Software Developer", "Java Developer"],
+    "difficulty": "Hard",
+    "interview_type": "Technical",
+    "question_text": "Compare Merge Sort and Quick Sort in terms of time complexity, space complexity, stability, and worst-case behavior.",
+    "expected_answer": "Merge Sort guarantees O(n log n) time in best, average, and worst cases and is stable, but requires O(n) auxiliary memory. Quick Sort has O(n log n) average time and O(log n) stack space in-place, making it cache-friendly, though poor pivot choices can degrade it to O(n^2) worst-case and standard implementations are not stable.",
+    "key_concepts": ["O(n log n)", "worst case O(n^2)", "space complexity O(n) vs in-place", "stability", "pivot selection"]
+  },
+  {
+    "topic": "Exception Handling",
+    "roles": ["Python Developer", "Java Developer", "Software Developer"],
+    "difficulty": "Easy",
+    "interview_type": "Technical",
+    "question_text": "What is the purpose of try, except, else, and finally blocks in Python exception handling?",
+    "expected_answer": "The try block wraps code that might raise an error. The except block catches and handles specific exceptions. The else block executes only if no exception occurred in try. The finally block always executes regardless of whether an exception was raised, making it ideal for releasing resources like files or connections.",
+    "key_concepts": ["try risky code", "except handle error", "else runs on no error", "finally always executes", "resource cleanup"]
+  },
+  {
+    "topic": "Statistics",
+    "roles": ["Data Analyst", "Data Scientist", "Business Analyst"],
+    "difficulty": "Easy",
+    "interview_type": "Conceptual",
+    "question_text": "When should you prefer the median over the mean when summarizing a dataset?",
+    "expected_answer": "The median should be preferred over the mean when the distribution is heavily skewed or contains extreme outliers, such as income or house prices. Because the mean incorporates every value's magnitude, outliers pull it toward the tail, whereas the median reflects the middle position and remains robust to extreme values.",
+    "key_concepts": ["skewed distribution", "outliers", "robustness", "middle value", "mean sensitivity"]
+  },
+  {
+    "topic": "Statistics",
+    "roles": ["Data Analyst", "Data Scientist"],
+    "difficulty": "Medium",
+    "interview_type": "Technical",
+    "question_text": "What is a p-value in hypothesis testing, and how do you interpret it against a significance level (alpha)?",
+    "expected_answer": "A p-value is the probability of observing test results at least as extreme as the measured sample, assuming the null hypothesis is true. If the p-value is less than or equal to the significance level alpha (commonly 0.05), we reject the null hypothesis in favor of the alternative hypothesis; otherwise, we fail to reject the null hypothesis.",
+    "key_concepts": ["null hypothesis", "probability of extreme result", "significance level alpha", "reject null hypothesis", "statistical significance"]
+  },
+  {
+    "topic": "Data Cleaning",
+    "roles": ["Data Analyst", "Data Scientist", "Machine Learning Engineer"],
+    "difficulty": "Medium",
+    "interview_type": "Mixed",
+    "question_text": "What strategies do you use to handle missing values in a dataset, and how do you decide between dropping and imputing them?",
+    "expected_answer": "Missing data can be handled by dropping rows/columns when missingness is negligible or a feature is mostly empty, or by imputing values using mean/median for numeric data, mode for categories, or model-based/KNN imputation. The choice depends on the percentage of missingness, whether data is Missing Completely At Random vs informative, and whether dropping biases the sample.",
+    "key_concepts": ["deletion vs imputation", "median for skewed data", "mode for categorical", "missingness mechanism MCAR MAR", "avoiding bias"]
+  },
+  {
+    "topic": "Excel",
+    "roles": ["Data Analyst", "Business Analyst", "Financial Analyst"],
+    "difficulty": "Medium",
+    "interview_type": "Technical",
+    "question_text": "Compare VLOOKUP, INDEX-MATCH, and XLOOKUP in Excel. Why is XLOOKUP or INDEX-MATCH generally preferred?",
+    "expected_answer": "VLOOKUP searches only the leftmost column and breaks if columns are inserted because it uses a static column index. INDEX-MATCH separates the lookup range and return range, allowing left or right lookups and resilience to column insertions. XLOOKUP modernizes this by supporting bi-directional lookup, built-in not-found defaults, and exact match by default.",
+    "key_concepts": ["leftmost column limitation", "column insertion safety", "INDEX MATCH flexibility", "XLOOKUP default exact match", "error handling"]
+  },
+  {
+    "topic": "Data Visualization",
+    "roles": ["Data Analyst", "Business Analyst", "Power BI", "Tableau"],
+    "difficulty": "Easy",
+    "interview_type": "Conceptual",
+    "question_text": "How do you choose the right chart type between a bar chart, line chart, scatter plot, and histogram?",
+    "expected_answer": "Bar charts compare discrete categories; line charts show trends across continuous time intervals; scatter plots reveal relationships or correlations between two numeric variables; and histograms display the frequency distribution of a single continuous variable across binned ranges.",
+    "key_concepts": ["bar categorical comparison", "line time trend", "scatter correlation two variables", "histogram distribution bins"]
+  },
+  {
+    "topic": "Power BI",
+    "roles": ["Data Analyst", "Business Analyst"],
+    "difficulty": "Medium",
+    "interview_type": "Technical",
+    "question_text": "What is the difference between a Calculated Column and a Measure in Power BI (DAX)?",
+    "expected_answer": "A Calculated Column is evaluated row-by-row during data refresh and physically stored in the model, consuming RAM and working well for slicers or row categorization. A Measure is calculated dynamically at query time based on filter context without storing values per row, making it ideal for aggregations like profit margin or year-over-year growth.",
+    "key_concepts": ["row context", "filter context", "evaluated at refresh vs query time", "memory storage", "DAX aggregation"]
+  },
+  {
+    "topic": "HTML5",
+    "roles": ["Web Developer", "Full Stack Developer"],
+    "difficulty": "Beginner",
+    "interview_type": "Conceptual",
+    "question_text": "What is semantic HTML, and why is it important for accessibility and SEO?",
+    "expected_answer": "Semantic HTML uses meaningful tags such as <header>, <nav>, <main>, <article>, and <footer> instead of generic <div> elements to describe content structure. Screen readers rely on semantic landmarks for keyboard and assistive navigation, while search engines use them to understand page hierarchy and relevance.",
+    "key_concepts": ["meaningful tags", "accessibility screen readers", "SEO ranking structure", "landmarks header nav main"]
+  },
+  {
+    "topic": "CSS3",
+    "roles": ["Web Developer", "Full Stack Developer", "UI/UX Designer"],
+    "difficulty": "Medium",
+    "interview_type": "Technical",
+    "question_text": "Compare CSS Flexbox and CSS Grid, and describe when you would use each layout system.",
+    "expected_answer": "Flexbox is a one-dimensional layout system designed for aligning and distributing items along either a single row or column, ideal for navbars, toolbars, and card rows. CSS Grid is a two-dimensional layout system that controls both rows and columns simultaneously, making it ideal for overall page layouts and complex card matrices.",
+    "key_concepts": ["one-dimensional Flexbox", "two-dimensional Grid", "rows and columns", "alignment", "page layout vs components"]
+  },
+  {
+    "topic": "JavaScript",
+    "roles": ["Web Developer", "Full Stack Developer", "Software Developer"],
+    "difficulty": "Medium",
+    "interview_type": "Technical",
+    "question_text": "Explain how the JavaScript Event Loop, Call Stack, and Microtask Queue work together with Promises.",
+    "expected_answer": "JavaScript executes synchronous code on the single-threaded Call Stack. Asynchronous callbacks are queued in either the Macrotask Queue (such as setTimeout) or the Microtask Queue (such as Promise .then callbacks). Whenever the Call Stack becomes empty, the Event Loop drains all pending Microtasks before taking the next Macrotask.",
+    "key_concepts": ["single-threaded call stack", "event loop", "microtask queue promises", "macrotask setTimeout", "execution priority"]
+  },
+  {
+    "topic": "REST APIs",
+    "roles": ["Web Developer", "Python Developer", "Software Developer", "Java Developer"],
+    "difficulty": "Medium",
+    "interview_type": "Technical",
+    "question_text": "What makes an API RESTful, and how do HTTP methods GET, POST, PUT, PATCH, and DELETE differ in idempotency?",
+    "expected_answer": "A RESTful API adheres to stateless client-server communication, resource-based URIs, uniform interface, and standard HTTP methods/status codes. GET, PUT, and DELETE are idempotent because repeating the exact request yields the same server state, whereas POST creates new resources and is not idempotent. PATCH applies partial updates and may or may not be idempotent depending on implementation.",
+    "key_concepts": ["stateless", "resource URIs", "idempotency", "GET PUT DELETE idempotent", "POST creates resource", "HTTP status codes"]
+  },
+  {
+    "topic": "Web Security",
+    "roles": ["Web Developer", "Cyber Security Analyst", "Full Stack Developer"],
+    "difficulty": "Medium",
+    "interview_type": "Technical",
+    "question_text": "Explain Cross-Site Scripting (XSS) and Cross-Site Request Forgery (CSRF), and how developers prevent both.",
+    "expected_answer": "XSS injects malicious client-side scripts into trusted pages to steal tokens or manipulate the DOM; it is prevented through output encoding/escaping, Content Security Policy (CSP), and HttpOnly cookies. CSRF tricks an authenticated user's browser into sending unintended state-changing requests; it is prevented using anti-CSRF tokens, SameSite cookie attributes, and origin verification.",
+    "key_concepts": ["XSS script injection", "output encoding and CSP", "CSRF unintended authenticated request", "anti-CSRF token", "SameSite and HttpOnly cookies"]
+  },
+  {
+    "topic": "Machine Learning",
+    "roles": ["Data Scientist", "Machine Learning Engineer", "AI Engineer"],
+    "difficulty": "Medium",
+    "interview_type": "Conceptual",
+    "question_text": "Explain the Bias-Variance Trade-off and how it relates to underfitting and overfitting.",
+    "expected_answer": "Bias is error from overly simplistic model assumptions, causing underfitting where both training and validation errors are high. Variance is sensitivity to small fluctuations in training data, causing overfitting where training error is low but test error is high. Regularization, cross-validation, and appropriate model complexity help balance bias and variance to minimize generalization error.",
+    "key_concepts": ["bias underfitting", "variance overfitting", "generalization error", "regularization", "model complexity balance"]
+  },
+  {
+    "topic": "Model Evaluation & Metrics",
+    "roles": ["Data Scientist", "Machine Learning Engineer", "AI Engineer"],
+    "difficulty": "Medium",
+    "interview_type": "Technical",
+    "question_text": "Why is accuracy misleading on imbalanced classification datasets, and how do Precision, Recall, and F1-Score help?",
+    "expected_answer": "When 99% of samples belong to one class, predicting the majority class yields 99% accuracy while missing all minority positives. Precision measures the proportion of predicted positives that are truly positive (controlling false positives). Recall measures the proportion of actual positives captured (controlling false negatives). F1-score is the harmonic mean of precision and recall, balancing both.",
+    "key_concepts": ["class imbalance", "precision false positives", "recall false negatives", "F1 harmonic mean", "accuracy limitation"]
+  },
+  {
+    "topic": "Large Language Models (LLMs)",
+    "roles": ["AI Engineer", "Machine Learning Engineer"],
+    "difficulty": "Medium",
+    "interview_type": "Technical",
+    "question_text": "What is Retrieval-Augmented Generation (RAG), and why is it preferred over fine-tuning for rapidly changing enterprise knowledge?",
+    "expected_answer": "RAG retrieves relevant external documents from a vector or keyword store at query time and injects them into the LLM's context window to ground responses in verified data. Unlike fine-tuning, RAG requires no expensive model retraining when documents update, cites traceable sources, and reduces hallucinations on proprietary facts.",
+    "key_concepts": ["retrieval at query time", "vector embeddings", "grounding context", "reduce hallucinations", "real-time knowledge updates vs fine-tuning"]
+  },
+  {
+    "topic": "Docker & Kubernetes",
+    "roles": ["DevOps Engineer", "Cloud Engineer", "Software Developer"],
+    "difficulty": "Medium",
+    "interview_type": "Conceptual",
+    "question_text": "How do containers differ from virtual machines, and what problem does Kubernetes solve on top of Docker?",
+    "expected_answer": "Virtual machines virtualize full hardware and run a separate guest OS per VM, making them heavier. Containers share the host OS kernel while isolating application processes and dependencies, starting in seconds with minimal overhead. Kubernetes orchestrates containers across clusters, handling automated scaling, self-healing restarts, rolling deployments, and service discovery.",
+    "key_concepts": ["shared host kernel", "guest OS overhead", "lightweight isolation", "container orchestration", "scaling and self-healing"]
+  },
+  {
+    "topic": "OWASP Top 10",
+    "roles": ["Cyber Security Analyst", "Web Developer"],
+    "difficulty": "Medium",
+    "interview_type": "Technical",
+    "question_text": "What is SQL Injection, why does it happen, and what is the primary defense against it?",
+    "expected_answer": "SQL Injection occurs when untrusted user input is concatenated directly into SQL query strings, allowing attackers to alter query logic, bypass authentication, or exfiltrate database tables. The primary defense is using parameterized queries (prepared statements), which separate SQL code from user-supplied data parameters, combined with least-privilege database accounts.",
+    "key_concepts": ["string concatenation vulnerability", "alter query logic", "parameterized queries prepared statements", "separate code and data", "least privilege"]
+  },
+  {
+    "topic": "SEO",
+    "roles": ["Digital Marketing Executive"],
+    "difficulty": "Easy",
+    "interview_type": "Conceptual",
+    "question_text": "Distinguish between On-Page SEO, Off-Page SEO, and Technical SEO with concrete examples.",
+    "expected_answer": "On-Page SEO optimizes visible page content and HTML elements such as title tags, meta descriptions, headings, and keyword placement. Off-Page SEO builds external authority via backlinks, brand mentions, and digital PR. Technical SEO improves crawlability and site infrastructure, including XML sitemaps, Core Web Vitals speed, mobile friendliness, and canonical tags.",
+    "key_concepts": ["on-page content titles keywords", "off-page backlinks authority", "technical crawlability speed sitemaps", "search ranking"]
+  },
+  {
+    "topic": "Google Analytics",
+    "roles": ["Digital Marketing Executive", "Business Analyst"],
+    "difficulty": "Medium",
+    "interview_type": "Mixed",
+    "question_text": "How do you measure marketing campaign effectiveness beyond raw website traffic?",
+    "expected_answer": "Beyond total sessions, campaign effectiveness is evaluated using conversion rate, cost per acquisition (CPA), return on ad spend (ROAS), engagement rate, bounce/exit behavior, and multi-channel attribution with UTM tracking parameters to verify which channels drive qualified leads or revenue.",
+    "key_concepts": ["conversion rate", "CPA and ROAS", "UTM parameters", "attribution", "engagement vs raw clicks"]
+  },
+  {
+    "topic": "Requirement Gathering",
+    "roles": ["Business Analyst"],
+    "difficulty": "Medium",
+    "interview_type": "Mixed",
+    "question_text": "Compare Functional Requirements and Non-Functional Requirements, and give two examples of each.",
+    "expected_answer": "Functional requirements define specific behaviors, features, and actions the system must perform—such as user login authentication or generating a PDF invoice. Non-functional requirements specify quality attributes and operational constraints—such as API response time under 500ms, 99.9% uptime, or password encryption.",
+    "key_concepts": ["what system does", "how system performs", "features vs quality attributes", "latency security scalability examples"]
+  },
+  {
+    "topic": "Financial Statement Analysis",
+    "roles": ["Financial Analyst"],
+    "difficulty": "Medium",
+    "interview_type": "Technical",
+    "question_text": "How are the Income Statement, Balance Sheet, and Cash Flow Statement interconnected?",
+    "expected_answer": "Net Income from the Income Statement flows into Retained Earnings on the Balance Sheet and serves as the starting line of Operating Cash Flows on the Cash Flow Statement. Changes in Balance Sheet working capital and capital expenditures adjust Net Income to arrive at ending cash, which updates the Cash line on the Balance Sheet.",
+    "key_concepts": ["net income to retained earnings", "cash flow starting point", "working capital changes", "ending cash links to balance sheet"]
+  },
+  {
+    "topic": "Talent Acquisition & Sourcing",
+    "roles": ["HR Executive"],
+    "difficulty": "Medium",
+    "interview_type": "Mixed",
+    "question_text": "How do you reduce bias and ensure consistency during structured candidate screening?",
+    "expected_answer": "Structured screening uses standardized job-related evaluation rubrics, consistent behavioral and situational questions for every candidate, competency scorecards aligned to role requirements, and diverse interview panels so decisions rely on measurable evidence rather than gut feeling.",
+    "key_concepts": ["standardized rubric", "consistent questions", "behavioral evidence", "competency scorecard", "bias reduction"]
+  },
+  {
+    "topic": "Usability Testing",
+    "roles": ["UI/UX Designer"],
+    "difficulty": "Medium",
+    "interview_type": "Mixed",
+    "question_text": "How do you plan and conduct a moderated usability test, and what metrics do you track?",
+    "expected_answer": "Moderated usability testing starts by defining clear user scenarios and realistic tasks without leading hints, recruiting representative participants, and observing where they hesitate or fail while thinking aloud. Key metrics include task completion rate, time on task, error rate, and System Usability Scale (SUS) feedback.",
+    "key_concepts": ["task scenarios without leading", "think-aloud observation", "task completion rate", "time on task and errors", "SUS score"]
+  }
+]

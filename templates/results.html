@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Evaluation Results – PrepMate{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Interview Evaluation Results</h1>
+    <p class="page-subtitle">{{ interview_session.job_role }} • {{ interview_session.difficulty }} • {{ interview_session.interview_type }}</p>
+  </div>
+  <div style="display:flex;gap:0.65rem;flex-wrap:wrap;">
+    <a href="{{ url_for('reports.report_page', session_id=interview_session.id) }}" class="btn btn-primary">
+      <i data-lucide="file-text" style="width:16px;height:16px;"></i> View Full Report
+    </a>
+    <a href="{{ url_for('reports.api_download_report_pdf', session_id=interview_session.id) }}" class="btn btn-secondary">
+      <i data-lucide="download" style="width:16px;height:16px;"></i> Download PDF
+    </a>
+  </div>
+</div>
+
+<div class="grid-4" style="margin-bottom:1.25rem;">
+  <div class="stat-card">
+    <span class="stat-label">Overall Score</span>
+    <span class="stat-value" style="color:var(--accent-text);">{{ interview_session.overall_score or 0 }}/10</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Percentage</span>
+    <span class="stat-value">{{ interview_session.overall_percentage or 0 }}%</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Questions Answered</span>
+    <span class="stat-value">{{ interview_session.answers|length }}/{{ interview_session.total_questions }}</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Session Status</span>
+    <span class="stat-value" style="font-size:1.1rem;">{{ interview_session.status.replace('_', ' ').title() }}</span>
+  </div>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:1rem;">
+  {% for q in interview_session.questions %}
+  <div class="card">
+    <div class="card-header">
+      <div style="display:flex;gap:0.5rem;align-items:center;flex-wrap:wrap;">
+        <span class="badge badge-neutral">Q{{ q.question_order }}</span>
+        <span class="badge badge-accent">{{ q.topic }}</span>
+        <span class="badge badge-neutral">{{ q.difficulty }}</span>
+      </div>
+      {% if q.answer %}
+      <span class="badge {{ 'badge-success' if q.answer.final_score >= 7.5 else ('badge-warning' if q.answer.final_score >= 6.0 else 'badge-danger') }}">
+        Score: {{ "%.2f"|format(q.answer.final_score) }} / 10
+      </span>
+      {% else %}
+      <span class="badge badge-neutral">Not Answered</span>
+      {% endif %}
+    </div>
+
+    <h3 style="margin:0 0 0.75rem;font-size:1.05rem;">{{ q.question_text }}</h3>
+
+    {% if q.answer %}
+    <div style="background:var(--bg-subtle);padding:0.85rem;border-radius:10px;margin-bottom:0.85rem;">
+      <strong style="font-size:0.85rem;">Your Answer:</strong>
+      <p style="margin:0.25rem 0 0;color:var(--text-secondary);">{{ q.answer.answer_text }}</p>
+    </div>
+
+    <div class="grid-4" style="margin-bottom:0.85rem;">
+      <div class="stat-card"><span class="stat-label">Correctness (40%)</span><strong>{{ "%.2f"|format(q.answer.correctness_score) }}/10</strong></div>
+      <div class="stat-card"><span class="stat-label">Relevance (25%)</span><strong>{{ "%.2f"|format(q.answer.relevance_score) }}/10</strong></div>
+      <div class="stat-card"><span class="stat-label">Completeness (20%)</span><strong>{{ "%.2f"|format(q.answer.completeness_score) }}/10</strong></div>
+      <div class="stat-card"><span class="stat-label">Clarity (15%)</span><strong>{{ "%.2f"|format(q.answer.clarity_score) }}/10</strong></div>
+    </div>
+
+    <p style="margin:0 0 0.5rem;"><strong>Feedback:</strong> <span style="color:var(--text-secondary);">{{ q.answer.feedback }}</span></p>
+    {% set missing = q.answer._parse_json_list(q.answer.missing_concepts) %}
+    {% if missing %}
+    <p style="margin:0 0 0.5rem;color:var(--danger);"><strong>Missing Concepts:</strong> {{ missing | join(', ') }}</p>
+    {% endif %}
+    <p style="margin:0;"><strong>Reference Answer:</strong> <span style="color:var(--text-secondary);">{{ q.expected_answer }}</span></p>
+    {% endif %}
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

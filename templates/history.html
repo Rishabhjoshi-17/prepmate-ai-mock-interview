@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Interview History – PrepMate{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Interview History</h1>
+    <p class="page-subtitle">All previous mock interview attempts and downloadable performance reports remain permanently accessible.</p>
+  </div>
+  <a href="{{ url_for('interview.configure_page') }}" class="btn btn-primary">
+    <i data-lucide="plus" style="width:16px;height:16px;"></i> New Interview
+  </a>
+</div>
+
+<div class="card">
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Session</th>
+          <th>Date</th>
+          <th>Job Role</th>
+          <th>Topics</th>
+          <th>Difficulty</th>
+          <th>Type</th>
+          <th>Score</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="history-table-body">
+        <tr><td colspan="9" style="text-align:center;">Loading interview history...</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", async () => {
+  const tbody = document.getElementById("history-table-body");
+  try {
+    const data = await PrepMate.apiFetch("/api/history");
+    const rows = data.history || [];
+    if (!rows.length) {
+      tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;padding:2rem;color:var(--text-muted);">No interview sessions found yet. Start your first interview to build your history.</td></tr>`;
+      return;
+    }
+    tbody.innerHTML = rows
+      .map((s) => {
+        const dt = (s.completed_at || s.started_at || "").slice(0, 16).replace("T", " ");
+        const score = s.overall_score !== null ? `${s.overall_score}/10 (${s.overall_percentage}%)` : "-";
+        const statusCls = s.status === "completed" ? "badge-success" : "badge-warning";
+        const actions =
+          s.status === "completed"
+            ? `<a href="/results/${s.id}" class="btn btn-sm btn-secondary">Results</a>
+               <a href="/report/${s.id}" class="btn btn-sm btn-secondary">Full Report</a>
+               <a href="/api/report/${s.id}/pdf" class="btn btn-sm btn-primary">Download PDF</a>`
+            : `<a href="/interview/${s.id}" class="btn btn-sm btn-primary">Resume</a>`;
+        return `
+          <tr>
+            <td>#${s.id}</td>
+            <td>${PrepMate.escapeHtml(dt)}</td>
+            <td><strong>${PrepMate.escapeHtml(s.job_role)}</strong></td>
+            <td>${PrepMate.escapeHtml((s.topics || []).join(", "))}</td>
+            <td><span class="badge badge-neutral">${PrepMate.escapeHtml(s.difficulty)}</span></td>
+            <td>${PrepMate.escapeHtml(s.interview_type)}</td>
+            <td><strong>${score}</strong></td>
+            <td><span class="badge ${statusCls}">${PrepMate.escapeHtml(s.status)}</span></td>
+            <td style="display:flex;gap:0.4rem;flex-wrap:wrap;">${actions}</td>
+          </tr>
+        `;
+      })
+      .join("");
+  } catch (err) {
+    PrepMate.showToast(err.message, "error");
+  }
+});
+</script>
+{% endblock %}

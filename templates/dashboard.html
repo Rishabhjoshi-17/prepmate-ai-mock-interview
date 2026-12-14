@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% block title %}Dashboard – PrepMate{% endblock %}
+
+{% block content %}
+<div id="dashboard-root">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Welcome back, {{ user.full_name }}</h1>
+      <p class="page-subtitle">Your interview readiness, weak-topic diagnostics, and personalized study roadmap.</p>
+    </div>
+    <a href="{{ url_for('interview.configure_page') }}" class="btn btn-primary">
+      <i data-lucide="plus-circle" style="width:17px;height:17px;"></i> Start New Interview
+    </a>
+  </div>
+
+  <!-- KPI Cards -->
+  <div class="grid-4" style="margin-bottom:1.25rem;">
+    <div class="stat-card">
+      <span class="stat-label">Completed Interviews <i data-lucide="check-circle-2" style="width:15px;height:15px;"></i></span>
+      <span class="stat-value" id="stat-total-interviews">0</span>
+      <span class="stat-meta" id="stat-improvement">0% trend</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-label">Average Score <i data-lucide="award" style="width:15px;height:15px;"></i></span>
+      <span class="stat-value" id="stat-avg-score" style="color:var(--accent-text);">0/10</span>
+      <span class="stat-meta">Weighted rubric score</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-label">Highest Score <i data-lucide="trophy" style="width:15px;height:15px;"></i></span>
+      <span class="stat-value" id="stat-highest-score">0/10</span>
+      <span class="stat-meta">Personal best session</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-label">Latest Score <i data-lucide="activity" style="width:15px;height:15px;"></i></span>
+      <span class="stat-value" id="stat-latest-score">0/10</span>
+      <span class="stat-meta">Most recent attempt</span>
+    </div>
+  </div>
+
+  <!-- Highlight Topics -->
+  <div class="grid-2" style="margin-bottom:1.25rem;">
+    <div class="stat-card">
+      <span class="stat-label">Strongest Topic <span class="badge badge-success">Strength</span></span>
+      <span style="font-size:1.15rem;font-weight:700;" id="stat-strongest-topic">-</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-label">Weakest Topic <span class="badge badge-danger">Focus Area</span></span>
+      <span style="font-size:1.15rem;font-weight:700;" id="stat-weakest-topic">-</span>
+    </div>
+  </div>
+
+  <!-- Charts -->
+  <div class="grid-2" style="margin-bottom:1.25rem;">
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title"><i data-lucide="trending-up"></i> Score Progression Trend</h3>
+      </div>
+      <div style="height:240px;">
+        <canvas id="score-trend-chart"></canvas>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title"><i data-lucide="bar-chart-2"></i> Topic-wise Performance (%)</h3>
+      </div>
+      <div style="height:240px;">
+        <canvas id="topic-bar-chart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Weak Topics & Recommendations -->
+  <div class="grid-2" style="margin-bottom:1.25rem;">
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title"><i data-lucide="alert-triangle"></i> Weak Topics (&lt; 60%)</h3>
+        <a href="{{ url_for('dashboard.analytics_page') }}" class="btn btn-sm btn-secondary">Full Analytics</a>
+      </div>
+      <div id="weak-topics-panel">
+        <div class="skeleton" style="height:60px;"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title"><i data-lucide="lightbulb"></i> Personalized Recommendations</h3>
+      </div>
+      <div id="recommendations-panel">
+        <div class="skeleton" style="height:60px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Interviews -->
+  <div class="card">
+    <div class="card-header">
+      <h3 class="card-title"><i data-lucide="clock"></i> Recent Mock Interviews</h3>
+      <a href="{{ url_for('dashboard.history_page') }}" class="btn btn-sm btn-secondary">View All History</a>
+    </div>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Job Role</th>
+            <th>Topics</th>
+            <th>Difficulty</th>
+            <th>Score</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="recent-interviews-body">
+          <tr><td colspan="6" style="text-align:center;">Loading...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

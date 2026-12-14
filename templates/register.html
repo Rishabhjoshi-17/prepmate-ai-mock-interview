@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% from "_brand_logo.html" import prepmate_logo %}
+{% set public_layout = True %}
+{% block title %}Register – PrepMate{% endblock %}
+
+{% block public_content %}
+<header class="public-nav">
+  <a href="{{ url_for('dashboard.index_page') }}" class="brand-logo" style="padding:0;">
+    {{ prepmate_logo(34, True) }}
+  </a>
+  <div style="display:flex;gap:0.65rem;align-items:center;">
+    <button type="button" class="btn btn-secondary btn-sm" data-theme-toggle>
+      <i data-theme-icon data-lucide="sun" style="width:15px;height:15px;"></i>
+      <span data-theme-label>Dark Mode</span>
+    </button>
+    <a href="{{ url_for('auth.login_page') }}" class="btn btn-secondary btn-sm">Sign In</a>
+  </div>
+</header>
+
+<main style="min-height:calc(100vh - 70px);display:flex;align-items:center;justify-content:center;padding:1.5rem;">
+  <div class="card" style="max-width:460px;width:100%;padding:2rem;">
+    <h1 style="margin:0 0 0.35rem;font-size:1.5rem;">Create Your Account</h1>
+    <p class="page-subtitle" style="margin-bottom:1.4rem;">Start tracking your interview scores, weak topics, and growth.</p>
+
+    <form id="register-form">
+      <div class="form-group">
+        <label class="form-label" for="reg-name">Full Name</label>
+        <input type="text" id="reg-name" class="form-control" placeholder="e.g. Ujjwal Choudhary" required minlength="2" />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="reg-email">Email Address</label>
+        <input type="email" id="reg-email" class="form-control" placeholder="student@example.com" required />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="reg-password">Password</label>
+        <input type="password" id="reg-password" class="form-control" placeholder="Minimum 6 characters" required minlength="6" />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="reg-confirm">Confirm Password</label>
+        <input type="password" id="reg-confirm" class="form-control" placeholder="Re-enter password" required minlength="6" />
+      </div>
+      <button type="submit" id="reg-submit-btn" class="btn btn-primary" style="width:100%;margin-top:0.5rem;">
+        <i data-lucide="user-plus" style="width:16px;height:16px;"></i> Create Account
+      </button>
+    </form>
+
+    <p style="margin:1.25rem 0 0;text-align:center;font-size:0.88rem;color:var(--text-secondary);">
+      Already have an account? <a href="{{ url_for('auth.login_page') }}">Log in here</a>
+    </p>
+  </div>
+</main>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.getElementById("register-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const pw = document.getElementById("reg-password").value;
+  const confirm = document.getElementById("reg-confirm").value;
+  if (pw !== confirm) {
+    PrepMate.showToast("Passwords do not match.", "error");
+    return;
+  }
+  const btn = document.getElementById("reg-submit-btn");
+  btn.disabled = true;
+  try {
+    await PrepMate.apiFetch("/api/register", {
+      method: "POST",
+      body: JSON.stringify({
+        full_name: document.getElementById("reg-name").value.trim(),
+        email: document.getElementById("reg-email").value.trim(),
+        password: pw,
+        confirm_password: confirm,
+        preferred_theme: document.documentElement.getAttribute("data-theme") || "dark",
+      }),
+    });
+    PrepMate.showToast("Account created! Redirecting to dashboard...", "success");
+    window.location.href = "/dashboard";
+  } catch (err) {
+    PrepMate.showToast(err.message, "error");
+    btn.disabled = false;
+  }
+});
+</script>
+{% endblock %}

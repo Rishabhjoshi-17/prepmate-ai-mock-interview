@@ -1,0 +1,43 @@
+/* PrepMate Dark Theme - Pure Black & Electric Blue AI Dashboard */
+
+:root[data-theme="dark"],
+:root {
+  --bg-primary: #07090d;
+  --bg-secondary: #0c0f16;
+  --bg-surface: #11151f;
+  --bg-subtle: #171c29;
+  --bg-hover: #1f2636;
+
+  --text-primary: #f1f5f9;
+  --text-secondary: #9aa5b8;
+  --text-muted: #6b768a;
+
+  --border-color: #202636;
+  --border-strong: #2d364d;
+
+  --accent: #3b82f6;
+  --accent-hover: #2563eb;
+  --accent-soft: rgba(59, 130, 246, 0.15);
+  --accent-text: #60a5fa;
+  --accent-contrast: #ffffff;
+  --accent-glow: 0 0 22px rgba(59, 130, 246, 0.28);
+
+  --success: #22c55e;
+  --success-soft: rgba(34, 197, 94, 0.14);
+  --warning: #f59e0b;
+  --warning-soft: rgba(245, 158, 11, 0.14);
+  --danger: #f87171;
+  --danger-soft: rgba(248, 113, 113, 0.14);
+
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.5);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.55);
+  --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.7);
+  --chart-grid: rgba(96, 165, 250, 0.14);
+  --chart-tick: #94a3b8;
+}
+
+:root[data-theme="dark"] .card-glow:hover,
+:root[data-theme="dark"] .stat-card:hover {
+  border-color: rgba(59, 130, 246, 0.45);
+  box-shadow: 0 0 24px rgba(59, 130, 246, 0.12);
+}

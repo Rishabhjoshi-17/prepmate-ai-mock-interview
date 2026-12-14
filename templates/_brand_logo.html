@@ -1,0 +1,13 @@
+{% macro prepmate_logo(size=34, show_subtitle=False) %}
+<span style="display:inline-flex;align-items:center;gap:0.65rem;">
+  <span style="display:inline-flex;align-items:center;justify-content:center;width:{{ size }}px;height:{{ size }}px;border-radius:10px;background:#0c0f16;border:1px solid rgba(96,165,250,0.35);padding:4px;flex-shrink:0;">
+    <img src="{{ url_for('static', filename='images/prepmate-logo.svg') }}" alt="PrepMate Logo" style="width:100%;height:100%;object-fit:contain;" />
+  </span>
+  <span style="display:inline-flex;flex-direction:column;line-height:1.1;">
+    <span style="font-weight:700;font-size:{{ '1.25rem' if show_subtitle else '1.15rem' }};letter-spacing:-0.02em;">PrepMate</span>
+    {% if show_subtitle %}
+    <span style="font-size:0.65rem;letter-spacing:0.14em;color:var(--text-muted);font-weight:600;text-transform:uppercase;">AI INTERVIEW PLATFORM</span>
+    {% endif %}
+  </span>
+</span>
+{% endmacro %}

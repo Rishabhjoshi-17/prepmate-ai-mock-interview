@@ -1,0 +1,245 @@
+{% extends "base.html" %}
+{% block title %}Performance Report #{{ interview_session.id }} – PrepMate{% endblock %}
+
+{% block content %}
+<div class="page-header no-print">
+  <div>
+    <h1 class="page-title">Detailed Performance Report</h1>
+    <p class="page-subtitle">Session #{{ report.session_id }} • Generated {{ report.generated_at }}</p>
+  </div>
+  <div style="display:flex;gap:0.65rem;flex-wrap:wrap;">
+    <button type="button" onclick="window.print()" class="btn btn-secondary">
+      <i data-lucide="printer" style="width:16px;height:16px;"></i> Print Report
+    </button>
+    <a href="{{ url_for('reports.api_download_report_pdf', session_id=report.session_id) }}" class="btn btn-primary">
+      <i data-lucide="file-down" style="width:16px;height:16px;"></i> Download Report as PDF
+    </a>
+  </div>
+</div>
+
+<!-- 1. Candidate Information -->
+<div class="card" style="margin-bottom:1.15rem;">
+  <div class="card-header">
+    <h2 class="card-title"><i data-lucide="user"></i> 1. Candidate Information</h2>
+    <span class="badge badge-accent">Session #{{ report.session_id }}</span>
+  </div>
+  <div class="grid-3">
+    <div><span class="form-hint">Candidate Name</span><br><strong>{{ report.candidate_info.candidate_name }}</strong></div>
+    <div><span class="form-hint">Job Role</span><br><strong>{{ report.candidate_info.job_role }}</strong></div>
+    <div><span class="form-hint">Interview Date</span><br><strong>{{ report.candidate_info.interview_date }}</strong></div>
+    <div><span class="form-hint">Selected Topics</span><br><strong>{{ report.candidate_info.selected_topics | join(', ') }}</strong></div>
+    <div><span class="form-hint">Difficulty &amp; Type</span><br><strong>{{ report.candidate_info.difficulty }} | {{ report.candidate_info.interview_type }}</strong></div>
+    <div><span class="form-hint">Questions Attempted</span><br><strong>{{ report.candidate_info.total_questions_attempted }} / {{ report.candidate_info.total_questions_configured }}</strong></div>
+  </div>
+</div>
+
+<!-- 2. Overall Performance Summary -->
+<div class="card" style="margin-bottom:1.15rem;">
+  <div class="card-header">
+    <h2 class="card-title"><i data-lucide="award"></i> 2. Overall Performance Summary</h2>
+    <span class="badge badge-success">{{ report.overall_summary.completion_status }}</span>
+  </div>
+  <div class="grid-4">
+    <div class="stat-card">
+      <span class="stat-label">Overall Score</span>
+      <span class="stat-value" style="color:var(--accent-text);">{{ report.overall_summary.overall_score }}/10</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-label">Overall Percentage</span>
+      <span class="stat-value">{{ report.overall_summary.overall_percentage }}%</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-label">Classification</span>
+      <span class="stat-value" style="font-size:1.25rem;">{{ report.overall_summary.performance_classification }}</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-label">Strong / Needs Improvement</span>
+      <span class="stat-value" style="font-size:1.3rem;">{{ report.overall_summary.strong_answers_count }} / {{ report.overall_summary.needs_improvement_count }}</span>
+    </div>
+  </div>
+</div>
+
+<!-- 3. Topic-wise Performance + Chart -->
+<div class="card" style="margin-bottom:1.15rem;">
+  <div class="card-header">
+    <h2 class="card-title"><i data-lucide="bar-chart-2"></i> 3. Topic-wise Performance</h2>
+  </div>
+  <div class="grid-2" style="align-items:center;">
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr><th>Topic</th><th>Avg Score</th><th>Percentage</th><th>Status</th></tr>
+        </thead>
+        <tbody>
+          {% for tp in report.topic_performance.topics %}
+          <tr>
+            <td><strong>{{ tp.topic }}</strong></td>
+            <td>{{ tp.average_score }}/10</td>
+            <td>{{ tp.percentage }}%</td>
+            <td>
+              <span class="badge {{ 'badge-danger' if tp.status == 'Weak' else ('badge-warning' if tp.status == 'Developing' else 'badge-success') }}">
+                {{ tp.status }}
+              </span>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div style="height:220px;">
+      <canvas id="report-topic-chart"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- 4. Question-wise Evaluation -->
+<div class="card" style="margin-bottom:1.15rem;">
+  <div class="card-header">
+    <h2 class="card-title"><i data-lucide="list-checks"></i> 4. Question-wise Evaluation</h2>
+  </div>
+  {% for q in report.question_wise %}
+  <div style="padding:1rem;border:1px solid var(--border-color);border-radius:12px;margin-bottom:0.9rem;background:var(--bg-subtle);">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;margin-bottom:0.5rem;">
+      <div>
+        <span class="badge badge-neutral">Q{{ q.question_order }}</span>
+        <span class="badge badge-accent">{{ q.topic }}</span>
+        <span class="badge badge-neutral">{{ q.difficulty }}</span>
+      </div>
+      <strong>Final Score: {{ q.final_score }}/10</strong>
+    </div>
+    <p style="margin:0 0 0.45rem;font-weight:600;">{{ q.question_text }}</p>
+    <p style="margin:0 0 0.55rem;color:var(--text-secondary);"><strong>Submitted Answer:</strong> {{ q.candidate_answer }}</p>
+    <p style="margin:0 0 0.45rem;font-size:0.86rem;color:var(--accent-text);">
+      Correctness: {{ q.correctness_score }}/10 | Relevance: {{ q.relevance_score }}/10 |
+      Completeness: {{ q.completeness_score }}/10 | Clarity: {{ q.clarity_score }}/10
+    </p>
+    <p style="margin:0 0 0.35rem;font-size:0.9rem;"><strong>Feedback:</strong> {{ q.ai_feedback }}</p>
+    {% if q.missing_concepts %}
+    <p style="margin:0 0 0.35rem;font-size:0.88rem;color:var(--danger);"><strong>Missing Concepts:</strong> {{ q.missing_concepts | join(', ') }}</p>
+    {% endif %}
+    <p style="margin:0;font-size:0.88rem;color:var(--text-secondary);"><strong>Reference Answer:</strong> {{ q.reference_answer }}</p>
+  </div>
+  {% endfor %}
+</div>
+
+<!-- 5. Weak Topic Identification & 6. Personalized Recommendations -->
+<div class="grid-2" style="margin-bottom:1.15rem;">
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title"><i data-lucide="alert-circle"></i> 5. Weak Topic Identification</h2>
+    </div>
+    {% if report.weak_topic_identification %}
+      {% for wt in report.weak_topic_identification %}
+      <div style="padding:0.85rem;border-left:3px solid var(--danger);background:var(--bg-subtle);border-radius:8px;margin-bottom:0.75rem;">
+        <div style="display:flex;justify-content:space-between;">
+          <strong>{{ wt.topic }}</strong>
+          <span class="badge badge-danger">{{ wt.percentage }}%</span>
+        </div>
+        <p style="margin:0.35rem 0;font-size:0.86rem;color:var(--text-secondary);">{{ wt.why_needs_improvement }}</p>
+        {% if wt.concepts_not_understood %}
+        <div style="font-size:0.84rem;"><strong>Missed Concepts:</strong> {{ wt.concepts_not_understood | join(', ') }}</div>
+        {% endif %}
+      </div>
+      {% endfor %}
+    {% else %}
+      <p class="form-hint">No topics fell below the 60% weakness benchmark in this interview.</p>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title"><i data-lucide="compass"></i> 6. Personalized Recommendations</h2>
+    </div>
+    {% for rec in report.personalized_recommendations %}
+    <div style="padding:0.85rem;border:1px solid var(--border-color);border-radius:10px;margin-bottom:0.75rem;background:var(--bg-subtle);">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.35rem;">
+        <strong>{{ rec.topic }}</strong>
+        <span class="badge badge-accent">Next Difficulty: {{ rec.recommended_difficulty }}</span>
+      </div>
+      <ul style="margin:0;padding-left:1.1rem;font-size:0.86rem;color:var(--text-secondary);">
+        {% for act in rec.suggested_practice_areas %}
+        <li>{{ act }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- 7. Strength Analysis & 8. Overall Improvement Plan -->
+<div class="grid-2" style="margin-bottom:1.15rem;">
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title"><i data-lucide="shield-check"></i> 7. Strength Analysis</h2>
+    </div>
+    <ul style="margin:0;padding-left:1.2rem;color:var(--text-secondary);">
+      {% for st in report.strength_analysis.key_strengths %}
+      <li style="margin-bottom:0.4rem;">{{ st }}</li>
+      {% endfor %}
+    </ul>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title"><i data-lucide="list-ordered"></i> 8. Overall Improvement Plan</h2>
+    </div>
+    {% for p in report.improvement_plan %}
+    <div style="margin-bottom:0.55rem;font-size:0.9rem;">
+      <span class="badge badge-accent">{{ p.priority }}</span>
+      <strong>{{ p.topic }}</strong> ({{ p.current_percentage }}%) —
+      <span style="color:var(--text-secondary);">{{ p.action }}</span>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- 9. Final Summary -->
+<div class="card">
+  <div class="card-header">
+    <h2 class="card-title"><i data-lucide="file-check-2"></i> 9. Final Performance Summary</h2>
+  </div>
+  <p style="margin:0 0 0.5rem;"><strong>Overview:</strong> {{ report.final_summary.overview }}</p>
+  <p style="margin:0 0 0.5rem;"><strong>Strongest Skills:</strong> {{ report.final_summary.strongest_skills }}</p>
+  <p style="margin:0 0 0.5rem;"><strong>Weakest Skills:</strong> {{ report.final_summary.weakest_skills }}</p>
+  <p style="margin:0;"><strong>Recommended Next Steps:</strong> {{ report.final_summary.next_steps }}</p>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const topics = {{ report.topic_performance.topics | tojson }};
+  const canvas = document.getElementById("report-topic-chart");
+  if (!canvas || !window.Chart) return;
+  let chart = null;
+
+  function draw() {
+    if (chart) chart.destroy();
+    const c = PrepMate.getChartColors();
+    chart = new Chart(canvas, {
+      type: "bar",
+      data: {
+        labels: topics.map((t) => t.topic),
+        datasets: [{
+          label: "Topic Score (%)",
+          data: topics.map((t) => t.percentage),
+          backgroundColor: topics.map((t) => t.percentage < 60 ? c.danger : t.percentage < 75 ? c.warning : c.accent),
+          borderRadius: 6,
+        }],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+          y: { min: 0, max: 100, grid: { color: c.grid }, ticks: { color: c.tick } },
+          x: { grid: { display: false }, ticks: { color: c.tick } },
+        },
+        plugins: { legend: { display: false } },
+      },
+    });
+  }
+  draw();
+  window.addEventListener("prepmate:theme-changed", draw);
+});
+</script>
+{% endblock %}

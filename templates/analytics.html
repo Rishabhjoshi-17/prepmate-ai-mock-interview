@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Performance Analytics – PrepMate{% endblock %}
+
+{% block content %}
+<div id="analytics-root">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Performance Analytics</h1>
+      <p class="page-subtitle">Deep rubric breakdown, topic mastery bars, and historical score progression.</p>
+    </div>
+    <a href="{{ url_for('interview.configure_page') }}" class="btn btn-primary">
+      <i data-lucide="play" style="width:16px;height:16px;"></i> Practice Weak Areas
+    </a>
+  </div>
+
+  <div class="grid-3" style="margin-bottom:1.25rem;">
+    <div class="stat-card">
+      <span class="stat-label">Total Evaluated Answers</span>
+      <span class="stat-value" id="analytics-answers-count">0</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-label">Cumulative Average</span>
+      <span class="stat-value" id="analytics-avg-pct" style="color:var(--accent-text);">0%</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-label">Recommended Next Difficulty</span>
+      <span class="stat-value" id="analytics-next-diff">Medium</span>
+    </div>
+  </div>
+
+  <div class="grid-2" style="margin-bottom:1.25rem;">
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title"><i data-lucide="scale"></i> Average Rubric Breakdown</h3>
+      </div>
+      <div style="height:260px;">
+        <canvas id="rubric-radar-chart"></canvas>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title"><i data-lucide="trending-up"></i> Overall Percentage Over Time</h3>
+      </div>
+      <div style="height:260px;">
+        <canvas id="analytics-trend-chart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h3 class="card-title"><i data-lucide="layers"></i> Topic-wise Mastery Status</h3>
+      <span class="badge badge-neutral">Weak Threshold &lt; 60%</span>
+    </div>
+    <div id="analytics-topic-bars">
+      <div class="skeleton" style="height:90px;"></div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/analytics.js') }}"></script>
+{% endblock %}

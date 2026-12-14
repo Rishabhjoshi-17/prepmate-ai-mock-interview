@@ -1,0 +1,187 @@
+{% extends "base.html" %}
+{% block title %}Configure Interview – PrepMate{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Configure Your Mock Interview</h1>
+    <p class="page-subtitle">Enter any job role, generate tailored topics or add your own, and customize your session.</p>
+  </div>
+</div>
+
+<div class="grid-3" style="align-items:start;">
+  <!-- Left 2 Columns: Main Config -->
+  <div style="grid-column:span 2;display:flex;flex-direction:column;gap:1.25rem;">
+    <!-- Stage 2: Job Role Input -->
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title"><i data-lucide="briefcase"></i> 1. Target Job Role</h3>
+        <span class="badge badge-accent">Any Custom Role Supported</span>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="job-role-input">What job role are you preparing for?</label>
+        <div style="display:flex;gap:0.6rem;flex-wrap:wrap;">
+          <input
+            type="text"
+            id="job-role-input"
+            list="popular-roles-list"
+            class="form-control"
+            style="flex:1;min-width:220px;"
+            placeholder="e.g. Data Analyst, Robotics Engineer, Prompt Engineer, Digital Marketing Executive..."
+            value="{{ user.target_role or '' }}"
+          />
+          <button type="button" id="fetch-topics-btn" class="btn btn-primary">
+            <i data-lucide="sparkles" style="width:16px;height:16px;"></i> Suggest Topics
+          </button>
+        </div>
+        <datalist id="popular-roles-list">
+          {% for role in popular_roles %}
+          <option value="{{ role }}"></option>
+          {% endfor %}
+        </datalist>
+        <p class="form-hint">Type any custom job title—not restricted to predefined roles. Quick examples:</p>
+        <div class="chip-grid" style="margin-top:0.45rem;">
+          {% for quick in ['Data Analyst', 'Python Developer', 'Web Developer', 'Digital Marketing Executive', 'Cyber Security Analyst', 'UI/UX Designer'] %}
+          <button type="button" class="topic-chip" data-quick-role="{{ quick }}" style="padding:0.32rem 0.7rem;font-size:0.78rem;">
+            {{ quick }}
+          </button>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Stage 3: Dynamic Topics -->
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title"><i data-lucide="tags"></i> 2. Interview Topics</h3>
+        <div style="display:flex;gap:0.5rem;align-items:center;">
+          <span id="topic-source-badge" class="badge badge-neutral" style="display:none;"></span>
+          <button type="button" id="refresh-topics-btn" class="btn btn-sm btn-secondary">
+            <i data-lucide="refresh-cw" style="width:14px;height:14px;"></i> Refresh Suggestions
+          </button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Suggested Role-Specific Topics (Click to toggle)</label>
+        <div id="suggested-topics-list" class="chip-grid">
+          <span class="form-hint">Enter a job role above to generate relevant topics.</span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="custom-topic-input">Add Custom Topic</label>
+        <div style="display:flex;gap:0.6rem;">
+          <input type="text" id="custom-topic-input" class="form-control" placeholder="e.g. SQL Subqueries, RAG Pipelines, A/B Testing..." />
+          <button type="button" id="add-custom-topic-btn" class="btn btn-secondary">
+            <i data-lucide="plus" style="width:16px;height:16px;"></i> Add Topic
+          </button>
+        </div>
+        <div id="topic-validation-msg" class="form-hint"></div>
+      </div>
+
+      <div>
+        <label class="form-label">Selected Topics for This Interview</label>
+        <div id="selected-topics-list" class="chip-grid">
+          <span class="form-hint">No topics selected yet.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stage 4: Difficulty, Type, Count -->
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title"><i data-lucide="sliders"></i> 3. Interview Settings</h3>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Difficulty Level</label>
+        <div class="option-group">
+          {% for diff in ['Beginner', 'Easy', 'Medium', 'Hard', 'Advanced'] %}
+          <button type="button" class="option-btn {{ 'active' if diff == 'Medium' else '' }}" data-difficulty-opt data-value="{{ diff }}">{{ diff }}</button>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Interview Type</label>
+        <div class="option-group">
+          <button type="button" class="option-btn" data-type-opt data-value="Technical">Technical Interview</button>
+          <button type="button" class="option-btn" data-type-opt data-value="Conceptual">Conceptual Interview</button>
+          <button type="button" class="option-btn active" data-type-opt data-value="Mixed">Mixed Interview</button>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="form-group">
+          <label class="form-label">Number of Questions</label>
+          <div class="option-group">
+            <button type="button" class="option-btn active" data-count-opt data-value="5">5 Questions</button>
+            <button type="button" class="option-btn" data-count-opt data-value="10">10 Questions</button>
+            <button type="button" class="option-btn" data-count-opt data-value="15">15 Questions</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="duration-minutes-input">Target Duration (Minutes)</label>
+          <input type="number" id="duration-minutes-input" class="form-control" value="15" min="5" max="90" />
+        </div>
+      </div>
+
+      {% if weak_topics %}
+      <div style="padding:0.85rem;border-radius:10px;background:var(--warning-soft);border:1px solid rgba(245,158,11,0.3);display:flex;align-items:center;justify-content:space-between;gap:1rem;">
+        <div>
+          <strong style="font-size:0.9rem;">Focus on Previous Weak Topics?</strong>
+          <div class="form-hint" style="margin:0;">Detected weak areas: {{ weak_topics | map(attribute='topic') | join(', ') }}</div>
+        </div>
+        <input type="checkbox" id="focus-weak-toggle" style="width:20px;height:20px;accent-color:var(--accent);" checked />
+      </div>
+      {% else %}
+      <label style="display:flex;align-items:center;gap:0.5rem;font-size:0.88rem;color:var(--text-secondary);cursor:pointer;">
+        <input type="checkbox" id="focus-weak-toggle" style="accent-color:var(--accent);" />
+        Prioritize weak topics from previous attempts (when available)
+      </label>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Right Column: Summary -->
+  <div class="card" style="position:sticky;top:84px;border-color:rgba(59,130,246,0.35);">
+    <div class="card-header">
+      <h3 class="card-title"><i data-lucide="clipboard-check"></i> Configuration Summary</h3>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:0.85rem;font-size:0.9rem;margin-bottom:1.25rem;">
+      <div>
+        <div class="form-hint" style="margin:0;">Target Role</div>
+        <strong id="summary-role">Not specified</strong>
+      </div>
+      <div>
+        <div class="form-hint" style="margin:0;">Selected Topics</div>
+        <strong id="summary-topics">None selected</strong>
+      </div>
+      <div>
+        <div class="form-hint" style="margin:0;">Difficulty</div>
+        <strong id="summary-difficulty">Medium</strong>
+      </div>
+      <div>
+        <div class="form-hint" style="margin:0;">Interview Type</div>
+        <strong id="summary-type">Mixed Interview</strong>
+      </div>
+      <div>
+        <div class="form-hint" style="margin:0;">Question Count</div>
+        <strong id="summary-count">5 Questions</strong>
+      </div>
+    </div>
+
+    <button type="button" id="start-interview-btn" class="btn btn-primary" style="width:100%;padding:0.8rem;">
+      <i data-lucide="play" style="width:17px;height:17px;"></i> Start Mock Interview
+    </button>
+    <p class="form-hint" style="text-align:center;margin-top:0.65rem;">
+      Rubric weights: 40% Correctness • 25% Relevance • 20% Completeness • 15% Clarity
+    </p>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/configuration.js') }}"></script>
+{% endblock %}

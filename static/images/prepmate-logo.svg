@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 112" fill="none">
+  <defs>
+    <linearGradient id="pmBlue" x1="15" y1="8" x2="88" y2="96" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#818cf8"/>
+      <stop offset="55%" stop-color="#60a5fa"/>
+      <stop offset="100%" stop-color="#3b82f6"/>
+    </linearGradient>
+  </defs>
+  <!-- Outer geometric folded P ribbon -->
+  <path d="M18 14 H58 C78 14 90 27 90 46 C90 65 78 78 58 78 H42 V67 H57 C70 67 78 58 78 46 C78 34 70 25 57 25 H28 L18 14 Z" fill="url(#pmBlue)"/>
+  <path d="M18 33 L29 44 V90 L18 101 V33 Z" fill="url(#pmBlue)"/>
+  <!-- Inner crisp white folded P ribbon -->
+  <path d="M18 25 H55 C67 25 74 33 74 45 C74 57 67 65 55 65 H41 V91 L30 102 V54 H54 C60 54 63 50 63 45 C63 40 60 36 54 36 H28 L18 25 Z" fill="#FFFFFF"/>
+</svg>

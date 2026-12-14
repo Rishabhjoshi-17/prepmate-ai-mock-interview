@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}Profile & Settings – PrepMate{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Profile &amp; Settings</h1>
+    <p class="page-subtitle">Manage your candidate profile, target role, password, and preferred theme.</p>
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <div class="card-header">
+      <h3 class="card-title"><i data-lucide="user"></i> Account Information</h3>
+    </div>
+    <form id="profile-form">
+      <div class="form-group">
+        <label class="form-label" for="prof-name">Full Name</label>
+        <input type="text" id="prof-name" class="form-control" value="{{ user.full_name }}" required minlength="2" />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="prof-email">Email Address</label>
+        <input type="email" id="prof-email" class="form-control" value="{{ user.email }}" disabled />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="prof-role">Default Target Job Role</label>
+        <input type="text" id="prof-role" class="form-control" value="{{ user.target_role or '' }}" placeholder="e.g. Data Analyst, Python Developer..." />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="prof-theme">Theme Preference</label>
+        <select id="prof-theme" class="form-control">
+          <option value="dark" {{ 'selected' if user.preferred_theme == 'dark' else '' }}>Dark Mode (Black &amp; Electric Blue)</option>
+          <option value="light" {{ 'selected' if user.preferred_theme == 'light' else '' }}>Light Mode (Clean White &amp; Indigo)</option>
+        </select>
+      </div>
+      <button type="submit" class="btn btn-primary">
+        <i data-lucide="save" style="width:16px;height:16px;"></i> Save Profile
+      </button>
+    </form>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h3 class="card-title"><i data-lucide="lock"></i> Update Password</h3>
+    </div>
+    <form id="password-form">
+      <div class="form-group">
+        <label class="form-label" for="curr-pw">Current Password</label>
+        <input type="password" id="curr-pw" class="form-control" required />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="new-pw">New Password</label>
+        <input type="password" id="new-pw" class="form-control" minlength="6" required />
+      </div>
+      <button type="submit" class="btn btn-secondary">
+        <i data-lucide="key-round" style="width:16px;height:16px;"></i> Change Password
+      </button>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.getElementById("profile-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const theme = document.getElementById("prof-theme").value;
+  try {
+    await PrepMate.apiFetch("/api/profile", {
+      method: "PUT",
+      body: JSON.stringify({
+        full_name: document.getElementById("prof-name").value.trim(),
+        target_role: document.getElementById("prof-role").value.trim(),
+        preferred_theme: theme,
+      }),
+    });
+    PrepMateTheme.applyTheme(theme);
+    PrepMate.showToast("Profile updated successfully!", "success");
+  } catch (err) {
+    PrepMate.showToast(err.message, "error");
+  }
+});
+
+document.getElementById("password-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  try {
+    await PrepMate.apiFetch("/api/profile", {
+      method: "PUT",
+      body: JSON.stringify({
+        current_password: document.getElementById("curr-pw").value,
+        new_password: document.getElementById("new-pw").value,
+      }),
+    });
+    document.getElementById("password-form").reset();
+    PrepMate.showToast("Password changed successfully!", "success");
+  } catch (err) {
+    PrepMate.showToast(err.message, "error");
+  }
+});
+</script>
+{% endblock %}

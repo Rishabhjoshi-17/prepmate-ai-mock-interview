@@ -1,0 +1,102 @@
+{% from "_brand_logo.html" import prepmate_logo %}
+<!DOCTYPE html>
+<html lang="en" data-theme="{{ current_user.preferred_theme if current_user else 'dark' }}">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}PrepMate – Intelligent Mock Interview System{% endblock %}</title>
+  <script>
+    (function () {
+      var saved = localStorage.getItem("prepmate_theme");
+      var serverPref = "{{ current_user.preferred_theme if current_user else 'dark' }}";
+      var theme = saved === "light" || saved === "dark" ? saved : serverPref;
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/light-theme.css') }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/dark-theme.css') }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  {% block head_extra %}{% endblock %}
+</head>
+<body data-authenticated="{{ 'true' if current_user else 'false' }}">
+  {% if current_user and not public_layout %}
+  <div class="app-shell">
+    <aside id="app-sidebar" class="sidebar no-print">
+      <a href="{{ url_for('dashboard.dashboard_page') }}" class="brand-logo">
+        {{ prepmate_logo(34, False) }}
+      </a>
+
+      <nav class="sidebar-nav">
+        <a href="{{ url_for('dashboard.dashboard_page') }}" class="nav-item {{ 'active' if request.endpoint == 'dashboard.dashboard_page' else '' }}">
+          <i data-lucide="layout-dashboard" style="width:18px;height:18px;"></i>
+          <span>Dashboard</span>
+        </a>
+        <a href="{{ url_for('interview.configure_page') }}" class="nav-item {{ 'active' if request.endpoint == 'interview.configure_page' else '' }}">
+          <i data-lucide="sliders-horizontal" style="width:18px;height:18px;"></i>
+          <span>New Interview</span>
+        </a>
+        <a href="{{ url_for('dashboard.analytics_page') }}" class="nav-item {{ 'active' if request.endpoint == 'dashboard.analytics_page' else '' }}">
+          <i data-lucide="bar-chart-3" style="width:18px;height:18px;"></i>
+          <span>Analytics</span>
+        </a>
+        <a href="{{ url_for('dashboard.history_page') }}" class="nav-item {{ 'active' if request.endpoint == 'dashboard.history_page' else '' }}">
+          <i data-lucide="history" style="width:18px;height:18px;"></i>
+          <span>Interview History</span>
+        </a>
+        <a href="{{ url_for('auth.profile_page') }}" class="nav-item {{ 'active' if request.endpoint == 'auth.profile_page' else '' }}">
+          <i data-lucide="user-cog" style="width:18px;height:18px;"></i>
+          <span>Profile &amp; Settings</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div style="font-size:0.82rem;color:var(--text-secondary);padding:0 0.4rem;">
+          <div style="font-weight:600;color:var(--text-primary);">{{ current_user.full_name }}</div>
+          <div style="font-size:0.75rem;color:var(--text-muted);">{{ current_user.email }}</div>
+        </div>
+        <button type="button" class="btn btn-secondary btn-sm" data-logout-btn style="width:100%;">
+          <i data-lucide="log-out" style="width:15px;height:15px;"></i> Logout
+        </button>
+      </div>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar no-print">
+        <div class="topbar-left">
+          <button id="mobile-menu-toggle" class="btn-icon mobile-menu-btn" type="button" aria-label="Menu">
+            <i data-lucide="menu" style="width:18px;height:18px;"></i>
+          </button>
+          <span style="font-size:0.9rem;font-weight:600;color:var(--text-secondary);">PrepMate &mdash; AI Interview Platform</span>
+        </div>
+
+        <div class="topbar-right">
+          <button type="button" class="btn btn-secondary btn-sm" data-theme-toggle title="Toggle Light/Dark Theme">
+            <i data-theme-icon data-lucide="sun" style="width:15px;height:15px;"></i>
+            <span data-theme-label>Dark Mode</span>
+          </button>
+          <a href="{{ url_for('interview.configure_page') }}" class="btn btn-primary btn-sm">
+            <i data-lucide="plus" style="width:15px;height:15px;"></i> Start Interview
+          </a>
+        </div>
+      </header>
+
+      <main class="page-content">
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+  </div>
+  {% else %}
+    {% block public_content %}{% endblock %}
+  {% endif %}
+
+  <div id="toast-container" class="toast-container"></div>
+  <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

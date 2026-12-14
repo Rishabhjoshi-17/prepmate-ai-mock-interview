@@ -1,0 +1,23 @@
+# Python cache & bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Environment variables & secrets (keep .env.example, ignore .env)
+.env
+
+# Local SQLite database
+instance/
+*.db
+*.sqlite3
+
+# Test & IDE caches
+.pytest_cache/
+.vscode/
+.DS_Store
+Thumbs.db

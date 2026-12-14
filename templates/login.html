@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% from "_brand_logo.html" import prepmate_logo %}
+{% set public_layout = True %}
+{% block title %}Login – PrepMate{% endblock %}
+
+{% block public_content %}
+<header class="public-nav">
+  <a href="{{ url_for('dashboard.index_page') }}" class="brand-logo" style="padding:0;">
+    {{ prepmate_logo(34, True) }}
+  </a>
+  <div style="display:flex;gap:0.65rem;align-items:center;">
+    <button type="button" class="btn btn-secondary btn-sm" data-theme-toggle>
+      <i data-theme-icon data-lucide="sun" style="width:15px;height:15px;"></i>
+      <span data-theme-label>Dark Mode</span>
+    </button>
+    <a href="{{ url_for('auth.register_page') }}" class="btn btn-primary btn-sm">Create Account</a>
+  </div>
+</header>
+
+<main style="min-height:calc(100vh - 70px);display:flex;align-items:center;justify-content:center;padding:1.5rem;">
+  <div class="card" style="max-width:430px;width:100%;padding:2rem;">
+    <h1 style="margin:0 0 0.35rem;font-size:1.5rem;">Welcome Back</h1>
+    <p class="page-subtitle" style="margin-bottom:1.5rem;">Sign in to continue your mock interview preparation.</p>
+
+    <form id="login-form">
+      <div class="form-group">
+        <label class="form-label" for="login-email">Email Address</label>
+        <input type="email" id="login-email" class="form-control" placeholder="student@example.com" required />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="login-password">Password</label>
+        <input type="password" id="login-password" class="form-control" placeholder="Enter your password" required />
+      </div>
+      <button type="submit" id="login-submit-btn" class="btn btn-primary" style="width:100%;margin-top:0.5rem;">
+        <i data-lucide="log-in" style="width:16px;height:16px;"></i> Sign In
+      </button>
+    </form>
+
+    <p style="margin:1.25rem 0 0;text-align:center;font-size:0.88rem;color:var(--text-secondary);">
+      New to PrepMate? <a href="{{ url_for('auth.register_page') }}">Register an account</a>
+    </p>
+  </div>
+</main>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.getElementById("login-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const btn = document.getElementById("login-submit-btn");
+  btn.disabled = true;
+  try {
+    await PrepMate.apiFetch("/api/login", {
+      method: "POST",
+      body: JSON.stringify({
+        email: document.getElementById("login-email").value.trim(),
+        password: document.getElementById("login-password").value,
+      }),
+    });
+    PrepMate.showToast("Signed in successfully!", "success");
+    window.location.href = "/dashboard";
+  } catch (err) {
+    PrepMate.showToast(err.message, "error");
+    btn.disabled = false;
+  }
+});
+</script>
+{% endblock %}
